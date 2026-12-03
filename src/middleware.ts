@@ -105,6 +105,22 @@ export async function middleware(request: NextRequest) {
     return withHeaders(supabaseResponse);
   }
 
+  // Public static/content routes never require server-side auth token refresh
+  const isPublicContentRoute =
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/') ||
+    pathname === '/contact' ||
+    pathname === '/privacy' ||
+    pathname === '/refund' ||
+    pathname === '/terms' ||
+    pathname.startsWith('/share/') ||
+    pathname === '/opengraph-image' ||
+    pathname === '/manifest.webmanifest';
+
+  if (isPublicContentRoute) {
+    return withHeaders(supabaseResponse);
+  }
+
   const isAdminApi = pathname === '/api/admin' || pathname.startsWith('/api/admin/');
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
 
@@ -125,6 +141,13 @@ export async function middleware(request: NextRequest) {
     if (isAdminPage) {
       return NextResponse.redirect(new URL('/', request.url));
     }
+    return withHeaders(supabaseResponse);
+  }
+
+  // Fast path for anonymous visitors on non-admin routes:
+  // skip Supabase auth.getUser() network round-trip when no sb-* session cookie is present.
+  const hasSupabaseCookie = request.cookies.getAll().some((c) => c.name.startsWith('sb-'));
+  if (!isAdminApi && !isAdminPage && !hasSupabaseCookie) {
     return withHeaders(supabaseResponse);
   }
 

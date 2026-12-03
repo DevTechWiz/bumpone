@@ -169,7 +169,10 @@ describe('Content Security Policy & Security Headers (SEC-011, SEC-013)', () => 
       return { data: { user: null }, error: { message: 'no session' } };
     });
 
-    const res = await middleware(makeRequest('/'));
+    const req = new NextRequest('http://localhost:3000/', {
+      headers: { cookie: 'sb-test-auth-token=old-token' },
+    });
+    const res = await middleware(req);
     expect(res).toBeTruthy();
 
     const setCookie = res.headers.get('set-cookie') || '';

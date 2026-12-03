@@ -331,6 +331,7 @@ export const GridCell = React.memo(GridCellComponent, (prev, next) => {
     prev.isDimmed === next.isDimmed &&
     prev.isClient === next.isClient &&
     prev.isInteractive === next.isInteractive &&
+    prev.freeClaimsActive === next.freeClaimsActive &&
     prev.className === next.className &&
     prev.slot.id === next.slot.id &&
     prev.slot.rank === next.slot.rank &&

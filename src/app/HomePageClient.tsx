@@ -199,8 +199,8 @@ export function HomePageClient({
     }
 
     // Live background sync: server is always the authoritative source of truth
-    const fetchLiveBoard = () => {
-      fetchBoardClient({ limit: 120, forceFresh: true })
+    const fetchLiveBoard = (forceFresh = false) => {
+      fetchBoardClient({ limit: 120, forceFresh })
         .then((data) => {
           if (data && Array.isArray(data.profiles)) {
             setProfiles(() => {
@@ -240,9 +240,11 @@ export function HomePageClient({
 
     let timer: NodeJS.Timeout | undefined;
     if (initialProfiles && initialProfiles.length > 0) {
-      timer = setTimeout(fetchLiveBoard, 1000);
+      // SSR/ISR already provided fresh board state; defer background sync to avoid
+      // a redundant /api/board waterfall during initial hydration.
+      timer = setTimeout(() => fetchLiveBoard(false), 15000);
     } else {
-      fetchLiveBoard();
+      fetchLiveBoard(true);
     }
 
     return () => {

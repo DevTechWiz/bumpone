@@ -1,7 +1,10 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { money } from "@/lib/board";
+
+export const revalidate = 60;
 
 // Mirrors the profile/[id] route + getProject (SEC-006/SEC-020): share cards
 // render approved+active projects only, and malformed handles are rejected
@@ -9,7 +12,7 @@ import { money } from "@/lib/board";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HANDLE_RE = /^[a-z0-9_]{1,30}$/;
 
-async function getProjectForShare(id: string) {
+const getProjectForShare = cache(async function getProjectForShare(id: string) {
   try {
     // Next 15 hands params through without decoding %40 — accept both the
     // raw `@handle` and `%40handle` forms, then validate the cleaned handle.
@@ -45,7 +48,7 @@ async function getProjectForShare(id: string) {
   } catch {
     return null;
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
