@@ -2209,7 +2209,11 @@ export function HomePageClient({
           <ProfileView
             profileId={viewingProfileId}
             initialMode={viewingProfileMode}
-            initialProject={initialProject && initialProject.id === viewingProfileId ? initialProject : undefined}
+            initialProject={
+              initialProject && initialProject.id === viewingProfileId
+                ? initialProject
+                : profiles.find((item) => item.id === viewingProfileId)
+            }
             onBack={handleCloseProfile}
             onSelectProfile={(nextId, nextMode) => {
               const mode = nextMode || (nextId.startsWith('slot-') || !isNaN(Number(nextId)) ? 'project' : 'user');
@@ -2225,7 +2229,19 @@ export function HomePageClient({
               }
             }}
             onUpdateProfile={(updated) => {
-              setProfiles((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+              setProfiles((prev) =>
+                prev.map((item) =>
+                  item.id === updated.id
+                    ? {
+                        ...item,
+                        ...updated,
+                        imageUrl: updated.imageUrl || item.imageUrl,
+                        name: updated.name && updated.name !== 'Project' ? updated.name : item.name,
+                        active_value: updated.active_value || item.active_value,
+                      }
+                    : item
+                )
+              );
               if (selectedSlot && selectedSlot.id === updated.id) {
                 setSelectedSlot((prev) => (prev ? { ...prev, reactions: updated.reactions } : null));
               }

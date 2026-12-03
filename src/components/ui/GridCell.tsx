@@ -146,18 +146,6 @@ const GridCellComponent: React.FC<GridCellProps> = ({
       )}
       {!imageError && slot.imageUrl ? (
         <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#0a0a0c]">
-          {/* Blurred backdrop image to seamlessly fill letterbox/pillarbox space on top featured slots */}
-          {slot.rank <= 5 && (
-            <img
-              src={optimizedSrc}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover filter blur-md opacity-45 scale-125 pointer-events-none transform-gpu"
-              referrerPolicy="no-referrer"
-            />
-          )}
           {/* Foreground fit-mode uncropped crisp image */}
           <img
             src={optimizedSrc}

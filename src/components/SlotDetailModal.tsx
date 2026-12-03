@@ -240,20 +240,20 @@ export const SlotDetailModal: React.FC<SlotDetailModalProps> = ({
       <div className="space-y-3.5">
         {/* Large Image Preview in Dark Glass (auto-adjusts for portrait vs landscape) */}
         <div className="relative max-h-[250px] min-h-[160px] flex items-center justify-center rounded-2xl overflow-hidden bg-[#0d0e12] border border-white/[0.1] group">
-          {/* Blurred backdrop glow for portrait / letterboxed assets */}
-          <img
-            src={slot.imageUrl}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover filter blur-xl opacity-30 scale-110 pointer-events-none"
-            referrerPolicy="no-referrer"
-          />
-          <img
-            src={slot.imageUrl}
-            alt={slot.title}
-            className="relative max-h-[235px] w-auto max-w-full object-contain rounded-lg shadow-2xl z-10 py-1"
-            referrerPolicy="no-referrer"
-          />
+          {slot.imageUrl ? (
+            <img
+              src={slot.imageUrl}
+              alt={slot.title}
+              className="relative max-h-[235px] w-auto max-w-full object-contain rounded-lg shadow-2xl z-10 py-1"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="relative z-10 flex flex-col items-center justify-center py-8 px-4 text-center">
+              <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">
+                No preview artwork
+              </span>
+            </div>
+          )}
           <div className="absolute top-3 left-3 z-20">
             <Badge variant="rank" rank={slot.rank} />
           </div>

@@ -529,17 +529,13 @@ export const WarRoomDrawer: React.FC<WarRoomDrawerProps> = ({
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/15 via-slate-900 to-black border border-amber-400/40 text-center relative overflow-hidden">
                 <div className="w-16 h-16 rounded-2xl mx-auto overflow-hidden border-2 border-amber-400 shadow-xl mb-3 relative flex items-center justify-center bg-black/40">
-                  <img
-                    src={kingSlot.imageUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-cover filter blur-md opacity-40 scale-125 pointer-events-none"
-                  />
-                  <img
-                    src={kingSlot.imageUrl}
-                    alt={kingSlot.title}
-                    className="relative z-10 max-h-full max-w-full object-contain p-1"
-                  />
+                  {kingSlot.imageUrl && (
+                    <img
+                      src={kingSlot.imageUrl}
+                      alt={kingSlot.title}
+                      className="relative z-10 max-h-full max-w-full object-contain p-1"
+                    />
+                  )}
                 </div>
 
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-xs font-semibold mb-2">

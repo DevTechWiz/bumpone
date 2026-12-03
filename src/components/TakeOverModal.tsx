@@ -1442,22 +1442,13 @@ export const TakeOverModal: React.FC<TakeOverModalProps> = ({
                 <div className="flex items-center gap-3">
                   <div className="w-14 h-14 rounded-xl bg-slate-900 overflow-hidden shrink-0 border border-white/[0.12] flex items-center justify-center relative shadow-inner">
                     {!imageError && displayImageUrl ? (
-                      <>
-                        <img
-                          src={displayImageUrl}
-                          alt=""
-                          aria-hidden="true"
-                          className="absolute inset-0 w-full h-full object-cover filter blur-md opacity-40 scale-125 pointer-events-none"
-                          referrerPolicy="no-referrer"
-                        />
-                        <img
-                          src={displayImageUrl}
-                          alt="Project Logo"
-                          onError={() => setImageError(true)}
-                          className="relative z-10 max-h-full max-w-full object-contain p-1"
-                          referrerPolicy="no-referrer"
-                        />
-                      </>
+                      <img
+                        src={displayImageUrl}
+                        alt="Project Logo"
+                        onError={() => setImageError(true)}
+                        className="relative z-10 max-h-full max-w-full object-contain p-1"
+                        referrerPolicy="no-referrer"
+                      />
                     ) : (
                       <div className="flex flex-col items-center justify-center text-slate-500">
                         <ImageIcon className="w-6 h-6 stroke-[1.5]" />

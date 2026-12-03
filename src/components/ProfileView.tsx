@@ -274,17 +274,24 @@ export function ProfileView({
   const [remoteCreator, setRemoteCreator] = useState<User | null>(null);
 
   useEffect(() => {
-    if (isSelf || !cleanId || cleanId === "self" || cleanId === "me") return;
+    if (isSelf || initialMode === "project" || !cleanId || cleanId === "self" || cleanId === "me") {
+      setIsRemoteLoading(false);
+      return;
+    }
     let isCancelled = false;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanId);
 
     async function loadRemoteCreator() {
       try {
         const supabase = createClient();
-        const { data, error } = await supabase
+        const baseQuery = supabase
           .from("users")
-          .select("id, handle, display_name, avatar_url, bio, website, twitter, github, created_at")
-          .or(`handle.eq.${cleanId},id.eq.${cleanId}`)
-          .single();
+          .select("id, handle, display_name, avatar_url, bio, website, twitter, github, created_at");
+        const { data, error } = await (
+          isUuid
+            ? baseQuery.or(`handle.eq.${cleanId},id.eq.${cleanId}`)
+            : baseQuery.eq("handle", cleanId)
+        ).maybeSingle();
 
         if (!isCancelled && !error && data) {
           setRemoteCreator({
@@ -312,7 +319,7 @@ export function ProfileView({
     return () => {
       isCancelled = true;
     };
-  }, [isSelf, cleanId]);
+  }, [isSelf, initialMode, cleanId]);
 
   // Check if cleanId matches an existing creator profile
   const matchedCreator: User | undefined = useMemo(() => {
@@ -688,10 +695,12 @@ export function ProfileView({
                 item.id === p.id ? { ...item, reactions: data.reactions } : item
               )
             );
-            onUpdateProfile?.({
-              ...p,
-              reactions: data.reactions,
-            });
+            if (matchedProject || initialProject) {
+              onUpdateProfile?.({
+                ...p,
+                reactions: data.reactions,
+              });
+            }
           }
         })
         .catch(() => { });
@@ -1641,23 +1650,14 @@ export function ProfileView({
                         {/* Cover Tile Thumbnail with custom framing applied */}
                         <div className="relative h-44 w-full rounded-xl overflow-hidden bg-[#0d0e12] border border-white/[0.1] flex items-center justify-center">
                           {proj.imageUrl ? (
-                            <>
-                              <img
-                                src={proj.imageUrl}
-                                alt=""
-                                aria-hidden="true"
-                                className="absolute inset-0 h-full w-full object-cover filter blur-lg opacity-40 scale-125 pointer-events-none"
-                                referrerPolicy="no-referrer"
-                              />
-                              <img
-                                src={proj.imageUrl}
-                                alt={proj.name || "Project"}
-                                loading="lazy"
-                                decoding="async"
-                                className="relative z-10 max-h-full max-w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
-                                referrerPolicy="no-referrer"
-                              />
-                            </>
+                            <img
+                              src={proj.imageUrl}
+                              alt={proj.name || "Project"}
+                              loading="lazy"
+                              decoding="async"
+                              className="relative z-10 max-h-full max-w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+                              referrerPolicy="no-referrer"
+                            />
                           ) : (
                             <div className="flex flex-col items-center justify-center gap-1 text-slate-500">
                               <ImageIcon className="w-8 h-8 stroke-1" />
@@ -1870,26 +1870,17 @@ export function ProfileView({
               {/* Visual Cover Banner */}
               <div className="relative h-56 sm:h-72 bg-[#0d0e12] overflow-hidden flex items-center justify-center">
                 {p.imageUrl ? (
-                  <>
-                    <img
-                      src={p.imageUrl}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 h-full w-full object-cover filter blur-xl opacity-40 scale-125 pointer-events-none"
-                      referrerPolicy="no-referrer"
-                    />
-                    <img
-                      src={p.imageUrl.includes("images.unsplash.com") && p.imageUrl.includes("w=") ? p.imageUrl.replace(/w=\d+/, "w=600") : p.imageUrl}
-                      alt={p.name || "Project"}
-                      width={600}
-                      height={400}
-                      loading="eager"
-                      fetchPriority="high"
-                      decoding="async"
-                      className="relative z-10 max-h-full max-w-full select-none object-contain p-2"
-                      referrerPolicy="no-referrer"
-                    />
-                  </>
+                  <img
+                    src={p.imageUrl.includes("images.unsplash.com") && p.imageUrl.includes("w=") ? p.imageUrl.replace(/w=\d+/, "w=600") : p.imageUrl}
+                    alt={p.name || "Project"}
+                    width={600}
+                    height={400}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="relative z-10 max-h-full max-w-full select-none object-contain p-2"
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
                     <ImageIcon className="w-10 h-10 stroke-1" />
