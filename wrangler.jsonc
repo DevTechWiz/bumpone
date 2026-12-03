@@ -15,6 +15,10 @@
     {
       "binding": "bumpone_assets",
       "bucket_name": "bumpone-assets"
+    },
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "bumpone-assets"
     }
   ],
   "routes": [
