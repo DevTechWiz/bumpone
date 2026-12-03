@@ -12,7 +12,6 @@ import {
   Shield,
   Tag,
   Lock,
-  ShieldCheck,
   AtSign,
   ChevronDown,
   Target,
@@ -978,6 +977,17 @@ export const TakeOverModal: React.FC<TakeOverModalProps> = ({
             : `Top up active value to propel "${holder.title}" higher on the billboard. Minimum top-up $${MIN_TOP_UP}.`
           : `Minimum entry is $${MIN_TOP_UP}. To bump any filled slot, add at least +$${MIN_TOP_UP}.`;
 
+  useEffect(() => {
+    if (isOpen && !user) {
+      onClose();
+      onRequireAuth?.();
+    }
+  }, [isOpen, user, onClose, onRequireAuth]);
+
+  if (!user) {
+    return null;
+  }
+
   return (
     <Modal
       isOpen={isOpen}
@@ -989,45 +999,7 @@ export const TakeOverModal: React.FC<TakeOverModalProps> = ({
       subtitle={modalSubtitle}
       maxWidth="lg"
     >
-      {!user ? (
-        <div className="py-8 px-4 text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400 shadow-xl shadow-amber-500/10">
-            <Lock className="w-8 h-8" />
-          </div>
-          <div className="space-y-2 max-w-md mx-auto">
-            <h3 className="text-lg font-bold text-white tracking-tight">
-              Sign In to Bump or Boost Billboard Spot
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              You must be signed in with your account to bump billboard spots, lock in your creator handle, and carry forward active value.
-            </p>
-          </div>
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              leftIcon={<ShieldCheck className="w-4 h-4 fill-zinc-950" />}
-              onClick={() => {
-                onClose();
-                onRequireAuth?.();
-              }}
-              className="w-full sm:w-auto font-bold px-6 py-2.5 shadow-lg shadow-amber-500/20"
-            >
-              Sign In to Continue
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              onClick={onClose}
-              className="w-full sm:w-auto text-xs text-slate-400 hover:text-white"
-            >
-              Browse Billboard
-            </Button>
-          </div>
-        </div>
-      ) : claimSuccessData ? (
+      {claimSuccessData ? (
         <div className="py-8 px-4 text-center space-y-5">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/20">
             🎉

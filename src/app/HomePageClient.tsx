@@ -1074,6 +1074,10 @@ export function HomePageClient({
       soundEngine.playClick();
       setSelectedSlot(null);
       setTargetSlotToBump(slot);
+      if (!userRef.current) {
+        setIsAuthOpen(true);
+        return;
+      }
       setIsTakeOverOpen(true);
       return;
     }
@@ -1096,6 +1100,10 @@ export function HomePageClient({
       soundEngine.playClick();
       setSelectedSlot(null);
       setTargetSlotToBump(slot);
+      if (!userRef.current) {
+        setIsAuthOpen(true);
+        return;
+      }
       setIsTakeOverOpen(true);
       return;
     }
