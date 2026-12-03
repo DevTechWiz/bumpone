@@ -15,6 +15,8 @@ export interface PublicUserProfile {
   github?: string;
 }
 
+const AUTH_CHANNEL_NAME = 'bumpone-auth';
+
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<PublicUserProfile | null>(null);
@@ -50,8 +52,28 @@ export function useAuth() {
   }, []);
 
   useEffect(() => {
+    let channel: BroadcastChannel | null = null;
+
     try {
       const supabase = createClient();
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+        channel.onmessage = (msg) => {
+          if (msg.data?.type === 'SIGNED_OUT') {
+            setUser(null);
+            setProfile(null);
+            setLoading(false);
+          } else if (msg.data?.type === 'SIGNED_IN') {
+            supabase.auth.getUser().then(({ data, error }) => {
+              if (!error && data?.user) {
+                setUser(data.user);
+                fetchProfile(data.user.id);
+              }
+            }).catch(() => {});
+          }
+        };
+      }
 
       // Check current session
       supabase.auth.getUser().then(({ data, error }) => {
@@ -67,21 +89,29 @@ export function useAuth() {
       });
 
       // Listen for auth events (sign in, sign out, token refresh)
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
         const currentUser = session?.user ?? null;
         setUser(currentUser);
         if (currentUser) {
           fetchProfile(currentUser.id);
+          if (event === 'SIGNED_IN') {
+            channel?.postMessage({ type: 'SIGNED_IN' });
+          }
         } else {
           setProfile(null);
+          if (event === 'SIGNED_OUT') {
+            channel?.postMessage({ type: 'SIGNED_OUT' });
+          }
         }
         setLoading(false);
       });
 
       return () => {
         subscription.unsubscribe();
+        channel?.close();
       };
     } catch {
+      channel?.close();
       setLoading(false);
     }
   }, [fetchProfile]);
@@ -92,6 +122,11 @@ export function useAuth() {
       await supabase.auth.signOut();
       setUser(null);
       setProfile(null);
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel(AUTH_CHANNEL_NAME);
+        ch.postMessage({ type: 'SIGNED_OUT' });
+        ch.close();
+      }
     } catch (err) {
       console.error('Sign out error:', err);
     }
