@@ -1,6 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { ImageResponse } from 'next/og';
+import { OG_ICON_DATA_URI } from '@/lib/og-icon';
 
 export const alt = 'BumpOne.lol - The 100-Slot Digital Billboard & Attention Grid';
 export const size = {
@@ -10,12 +9,6 @@ export const size = {
 export const contentType = 'image/png';
 
 export default async function Image() {
-  const iconBuffer = fs.readFileSync(path.join(process.cwd(), 'public', 'bumpone-icon.png'));
-  const iconArrayBuffer = iconBuffer.buffer.slice(
-    iconBuffer.byteOffset,
-    iconBuffer.byteOffset + iconBuffer.byteLength
-  );
-
   return new ImageResponse(
     (
       <div
@@ -94,7 +87,7 @@ export default async function Image() {
         >
           {/* Official Logo */}
           <img
-            src={iconArrayBuffer as any}
+            src={OG_ICON_DATA_URI}
             width="64"
             height="64"
             style={{ borderRadius: 16 }}

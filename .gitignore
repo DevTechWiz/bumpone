@@ -34,3 +34,16 @@ supabase/.temp/
 /web/
 scratch/
 .playwright-mcp/
+
+# GSD framework / local agent tooling
+/GSD-STYLE.md
+/PROJECT_RULES.md
+/VERSION
+/adapters/
+/model_capabilities.yaml
+scripts/search_repo.ps1
+scripts/search_repo.sh
+scripts/setup_search.ps1
+scripts/setup_search.sh
+scripts/validate-*.ps1
+scripts/validate-*.sh
